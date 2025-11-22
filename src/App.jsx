@@ -9,16 +9,32 @@ function App() {
     { name: 'Pasta', price: 0.7 },
   ];
 
-  const [addedProducts, setaddedProducts] = useState([])
+  const [addedProducts, setAddedProducts] = useState([])
   console.log(addedProducts);
+  const updateProductQuantity = (name, quantity) => {
+    setAddedProducts(curr =>
+      curr.map(p => p.name === name ? { ...p, quantity } : p)
+    );
+  }
+
+
   const addToCart = product => {
-    const isProductAdd = addedProducts.some(p => p.name === product.name)
-    if (isProductAdd) {
+    //const isProductAdd = addedProducts.some(p => p.name === product.name)
+    const addedProduct = addedProducts.find(p => p.name === product.name)
+    if (addedProduct) {
+      updateProductQuantity(addedProduct.name, addedProduct.quantity + 1)
       return
     }
 
-    setaddedProducts(curr => [...curr, { ...product, quantity: 1 }])
+    setAddedProducts(curr => [...curr, { ...product, quantity: 1 }])
   }
+
+  const removeProductCart = product => {
+    setAddedProducts(curr => curr.filter(p => p.name !== product.name))
+  }
+
+  const totalCart = addedProducts.reduce((acc, p) => acc + (p.price * p.quantity), 0)
+
   return (
 
     <>
@@ -37,8 +53,10 @@ function App() {
           {addedProducts.map((p, i) => (
             <li key={i}>
               <p>{p.quantity} x {p.name} ({p.price.toFixed(2)}€)</p>
+              <button onClick={() => removeProductCart(p)}>Rimuovi dal carrello</button>
             </li>
           ))}
+          <h2>Totale: {totalCart.toFixed(2)}€</h2>
         </ul>
       </>)}
     </>
